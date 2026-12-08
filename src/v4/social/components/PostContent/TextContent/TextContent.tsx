@@ -8,6 +8,24 @@ import { Typography } from '~/v4/core/components';
 import styles from './TextContent.module.css';
 import { isValidUrl } from '~/v4/social/utils/isValidUrl';
 
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Marks every place the keyword appears, ignoring case, with the same look as
+// the text below it. The title keeps its own letters.
+const highlightKeyword = (value: string, keyword: string) =>
+  value
+    .split(new RegExp(`(${escapeRegex(keyword)})`, 'gi'))
+    // A capture group puts the matches at the odd indexes.
+    .map((part, index) =>
+      index % 2 === 1 ? (
+        <span key={index} className={styles.textContent__highlight}>
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+
 type TextContentProps = {
   title?: string;
   text?: string;
@@ -58,6 +76,9 @@ export const TextContent = ({
   const canPreviewShown =
     firstLinkWithPreview && !isHasMedia && isValidUrl(firstLinkWithPreview.url);
 
+  // Search results mark the keyword in the title as well as in the text.
+  const titleKeyword = isSearchPost ? keyword?.trim() : undefined;
+
   return (
     <>
       {childPost?.dataType === PostContentType.LIVESTREAM ? (
@@ -91,7 +112,7 @@ export const TextContent = ({
               data-testid="poll-post-title"
               className={styles.textContent__postTitle}
             >
-              {title}
+              {titleKeyword ? highlightKeyword(title, titleKeyword) : title}
             </Typography.TitleBold>
           )}
           {text && (
