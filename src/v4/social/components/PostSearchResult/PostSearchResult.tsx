@@ -39,7 +39,8 @@ export const PostSearchResult = ({
   const { AmitySocialGlobalSearchPageBehavior } = usePageBehavior();
   const { isDesktop } = useResponsive();
 
-  // Filter posts based on keyword in data.text
+  // Semantic search also returns posts that only resemble the keyword: keep the
+  // ones that contain it, in the title or the text.
   const filteredPosts = React.useMemo(() => {
     if (!keyword || keyword.trim() === '') {
       return postCollection;
@@ -69,8 +70,15 @@ export const PostSearchResult = ({
           return false;
         }
 
-        // For regular text searches, use partial matching
-        return postText.toLowerCase().includes(keyword.toLowerCase());
+        // For regular text searches, use partial matching. The title counts
+        // too: the server matches it, and a post found only by its title used
+        // to be dropped here.
+        const postTitle = (post.data as { title?: string }).title || '';
+        const lowerKeyword = keyword.toLowerCase();
+        return (
+          postText.toLowerCase().includes(lowerKeyword) ||
+          postTitle.toLowerCase().includes(lowerKeyword)
+        );
       }
       return false;
     });

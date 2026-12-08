@@ -5,3 +5,9 @@
   text-align: left;
   width: 100%;
 }
+
+/* The keyword in the post text is marked by turning it bold, which a bold title
+   already is, so the title marks it with a visible background instead. */
+.textContent__highlight {
+  background-color: color-mix(in srgb, var(--asc-color-primary-default) 30%, transparent);
+}
