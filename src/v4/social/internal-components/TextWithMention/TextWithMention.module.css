@@ -51,7 +51,9 @@
 
 .textWithMention__hashtag {
   display: inline;
-  color: var(--asc-color-primary-shade1);
+
+  /* Same colour as in the composer: shade1 is near white for a pale primary. */
+  color: var(--asc-color-primary-default);
   cursor: pointer;
 }
 

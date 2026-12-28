@@ -75,12 +75,12 @@ const useGlobalSearchViewModel = ({ keyword }: { keyword?: string }) => {
     matchType: UserRepository.AmityUserSearchMatchType.PARTIAL,
   });
 
+  const isHashtagSearch = searchValue.startsWith('#');
+  const hashtag = isHashtagSearch ? searchValue.slice(1).trim() : '';
+
   const postWithHashtagCollection = useSearchPostWithHashtagCollection({
     targetType: 'all',
-    hashtags:
-      searchValue && searchValue.length > 0 && searchValue.startsWith('#')
-        ? [searchValue.startsWith('#') ? searchValue.slice(1) : searchValue]
-        : [],
+    hashtags: hashtag ? [hashtag] : [],
     matchingOnlyParentPost: true,
     dataTypes: [
       FeedDataTypeEnum.Text,
@@ -93,15 +93,39 @@ const useGlobalSearchViewModel = ({ keyword }: { keyword?: string }) => {
   });
 
   const semanticPostCollection = useSemanticSearchPostCollection({
-    query: searchValue && searchValue.length > 0 && !searchValue.startsWith('#') ? searchValue : '',
+    query: isHashtagSearch ? hashtag : searchValue,
     matchingOnlyParentPost: true,
     dataTypes: [FeedDataTypeEnum.Text, FeedDataTypeEnum.Image],
   });
 
-  // Use the appropriate collection based on search type
-  const activePostCollection = searchValue.startsWith('#')
-    ? postWithHashtagCollection
-    : semanticPostCollection;
+  // The hashtag search only finds hashtags that were saved with the post, in the
+  // same case. Posts made without that (older apps, imports) only have the #tag
+  // in their text, so look there too. PostSearchResult drops what doesn't match.
+  const hashtagPostCollection = useMemo(() => {
+    const savedPosts = postWithHashtagCollection.posts ?? [];
+    const savedIds = new Set(savedPosts.map(({ postId }) => postId));
+    const collections = [postWithHashtagCollection, semanticPostCollection];
+
+    return {
+      posts: [
+        ...savedPosts,
+        ...(semanticPostCollection.posts ?? []).filter(({ postId }) => !savedIds.has(postId)),
+      ],
+      loading: !!hashtag && collections.some(({ loading }) => loading),
+      hasMore: collections.some(({ hasMore }) => hasMore),
+      loadMore: () => collections.forEach(({ hasMore, loadMore }) => hasMore && loadMore()),
+    };
+  }, [
+    hashtag,
+    postWithHashtagCollection.posts,
+    postWithHashtagCollection.loading,
+    postWithHashtagCollection.hasMore,
+    semanticPostCollection.posts,
+    semanticPostCollection.loading,
+    semanticPostCollection.hasMore,
+  ]);
+
+  const activePostCollection = isHashtagSearch ? hashtagPostCollection : semanticPostCollection;
 
   const search = useCallback(
     (keyword: string) => {
