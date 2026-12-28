@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import useCategoriesCollection from '~/v4/core/hooks/collections/useCategoriesCollection';
 import { useRecommendedCommunitiesCollection } from '~/v4/core/hooks/collections/useRecommendedCommunitiesCollection';
 import { useTrendingCommunitiesCollection } from '~/v4/core/hooks/collections/useTrendingCommunitiesCollection';
-import { usePinnedCommunities, EXPLORE_PINNED_TAG } from '~/v4/social/hooks/usePinnedCommunities';
+import { usePinnedCommunities, isPinnedCommunity } from '~/v4/social/hooks/usePinnedCommunities';
 import useSDK from '~/v4/core/hooks/useSDK';
 import { signalFeedRefresh } from '~/v4/core/stores/pendingVisitorJoin';
 import { joinLiveCommunityWithRetry } from '~/v4/core/utils/joinWithRetry';
@@ -113,7 +113,7 @@ export const ExploreProvider: React.FC<ExploreProviderProps> = ({ children }) =>
   // otherwise rank high from the join velocity). Filter by the pinned tag, then
   // cap at the display limit.
   const trendingCommunities = trendingData.trendingCommunities
-    .filter((community) => !community.tags?.includes(EXPLORE_PINNED_TAG))
+    .filter((community) => !isPinnedCommunity(community))
     .slice(0, TRENDING_DISPLAY_LIMIT);
 
   const pinnedCommunities = pinnedData.pinnedCommunities || [];

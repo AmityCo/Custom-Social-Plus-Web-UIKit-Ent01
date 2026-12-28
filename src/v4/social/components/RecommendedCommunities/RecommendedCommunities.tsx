@@ -7,6 +7,7 @@ import { useAmityComponent } from '~/v4/core/hooks/uikit';
 import { useExplore } from '~/v4/social/providers/ExploreProvider';
 import { useNavigation } from '~/v4/core/providers/NavigationProvider';
 import { useCommunityActions } from '~/v4/social/hooks/useCommunityActions';
+import { isPinnedCommunity } from '~/v4/social/hooks/usePinnedCommunities';
 import { CommunityCardImage } from '~/v4/social/elements/CommunityCardImage';
 import { RecommendedCommunityCardSkeleton } from './RecommendedCommunityCardSkeleton';
 import { CommunityJoinButton } from '~/v4/social/elements/CommunityJoinButton/CommunityJoinButton';
@@ -88,11 +89,14 @@ const RecommendedCommunityCard = ({
           </div>
           <div className={styles.recommendedCommunities__content__right}>
             {community.isJoined ? (
-              <CommunityJoinedButton
-                pageId={pageId}
-                componentId={componentId}
-                onClick={() => onLeaveButtonClick(community)}
-              />
+              // The Joined button leaves on click, which pinned communities don't allow.
+              !isPinnedCommunity(community) && (
+                <CommunityJoinedButton
+                  pageId={pageId}
+                  componentId={componentId}
+                  onClick={() => onLeaveButtonClick(community)}
+                />
+              )
             ) : (
               <CommunityJoinButton
                 pageId={pageId}

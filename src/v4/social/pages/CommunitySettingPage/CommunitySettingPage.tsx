@@ -27,6 +27,7 @@ import { useNetworkState } from 'react-use';
 import useSocialSettings from '~/v4/social/hooks/useSocialSettings';
 import { MembershipAcceptanceTypeEnum } from '@amityco/ts-sdk';
 import { useCommunityActions } from '~/v4/social/hooks/useCommunityActions';
+import { isPinnedCommunity } from '~/v4/social/hooks/usePinnedCommunities';
 
 type CommunitySettingPageProps = {
   community: Amity.Community;
@@ -193,7 +194,7 @@ export const CommunitySettingPage = ({ community }: CommunitySettingPageProps) =
             )}
           </div>
         )}
-        {community?.isJoined && (
+        {community?.isJoined && !isPinnedCommunity(community) && (
           <LeaveCommunity pageId={pageId} onClick={() => handleLeaveCommunity()} />
         )}
         {checkDeleteCommunityPermission(client, community?.communityId) && (
