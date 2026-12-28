@@ -43,6 +43,12 @@ export interface Config {
   excludes?: string[];
   message_reactions?: AmityReactionType[];
   social_reactions?: AmityReactionType[];
+  /**
+   * IDs of the user tags to show as badges next to a user, copied from Tag
+   * management in the console. Other tags are never shown. The badge's name and
+   * colors come from the tag.
+   */
+  user_tag_badges?: string[];
   customizations?: {
     [key: string]: GetConfigReturnValue;
   };

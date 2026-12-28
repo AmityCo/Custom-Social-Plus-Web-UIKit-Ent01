@@ -30,3 +30,4 @@ export { JoinRequestsTabDescription } from './JoinRequestsTabDescription';
 export { PostsTabDescription } from './PostsTabDescription';
 export { MenuButton } from './MenuButton';
 export { BrandBadge } from './BrandBadge';
+export { UserTagBadges } from './UserTagBadges';
