@@ -214,7 +214,7 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({ user, page
               </div>
             )}
           </div>
-          <UserTagBadges user={user} pageId={pageId} componentId={componentId} />
+          <UserTagBadges user={user} pageId={pageId} componentId={componentId} showAll />
         </div>
       </div>
 

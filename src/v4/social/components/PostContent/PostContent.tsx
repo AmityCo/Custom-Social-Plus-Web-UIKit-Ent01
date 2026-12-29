@@ -463,7 +463,12 @@ export const PostContent = ({
                   </span>
                 </div>
               ) : null}
-              <UserTagBadges user={post.creator} pageId={pageId} componentId={componentId}>
+              <UserTagBadges
+                user={post.creator}
+                pageId={pageId}
+                componentId={componentId}
+                max={isCommunityModerator ? 1 : 2}
+              >
                 <span className={styles.postContent__bar__information__subtitle__separator}>•</span>
               </UserTagBadges>
               <Timestamp timestamp={post.createdAt} />
