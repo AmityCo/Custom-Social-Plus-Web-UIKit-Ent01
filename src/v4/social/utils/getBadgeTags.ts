@@ -1,4 +1,4 @@
-import type { JoinBadge } from '~/v4/core/providers/CustomizationProvider/CustomizationProvider';
+import type { FounderBadge } from '~/v4/core/providers/CustomizationProvider/CustomizationProvider';
 
 export type UserTag = {
   _id: string;
@@ -14,7 +14,7 @@ const BADGE_MARKER = /\bbadge\s*:([^,;\n]+)/i;
 
 /**
  * Which badge a tag stands for: `badge:Founder` in its description gives
- * `founder`. Tags without it are internal and must not be shown.
+ * `founder`.
  */
 export const getBadgeKey = (tag: UserTag) =>
   BADGE_MARKER.exec(tag.description ?? '')?.[1]
@@ -22,15 +22,20 @@ export const getBadgeKey = (tag: UserTag) =>
     .toLowerCase();
 
 /**
- * The tags to show as badges, oldest first. When a tag was replaced by a new
- * one for the same badge and the user still has both, only the newest is kept.
+ * The tags to show as badges, oldest first: the ones with `badge:Name` in their
+ * description, and the ones in `badgeTagIds`. All others are internal and must
+ * not be shown. When a tag was replaced by a new one for the same badge and the
+ * user still has both, only the newest is kept.
  */
-export const getBadgeTags = (tags: (UserTag | null | undefined)[]): UserTag[] => {
+export const getBadgeTags = (
+  tags: (UserTag | null | undefined)[],
+  badgeTagIds: string[] = [],
+): UserTag[] => {
   const badges = new Map<string, UserTag>();
 
   tags.forEach((tag) => {
     if (!tag || tag.isDeleted) return;
-    const key = getBadgeKey(tag);
+    const key = getBadgeKey(tag) || (badgeTagIds.includes(tag._id) && tag._id);
     if (!key) return;
     const current = badges.get(key);
     if (!current || tag.createdAt > current.createdAt) badges.set(key, tag);
@@ -40,9 +45,9 @@ export const getBadgeTags = (tags: (UserTag | null | undefined)[]): UserTag[] =>
 };
 
 /** The badges that a user gets for when they joined. */
-export const getEarnedJoinBadges = (joinBadges: JoinBadge[], joinedAt?: string) => {
+export const getEarnedFounderBadges = (founderBadges: FounderBadge[], joinedAt?: string) => {
   const joined = Date.parse(joinedAt ?? '');
-  return joinBadges.filter(
+  return founderBadges.filter(
     ({ joined_from, joined_before }) =>
       joined >= Date.parse(joined_from) && joined < Date.parse(joined_before),
   );
