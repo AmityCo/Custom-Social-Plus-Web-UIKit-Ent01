@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { CommunityRepository } from '@amityco/ts-sdk';
 import useCommunitiesCollection from '~/v4/social/hooks/collections/useCommunitiesCollection';
 import { joinCommunityWithRetry } from '~/v4/core/utils/joinWithRetry';
@@ -8,6 +9,19 @@ import { joinCommunityWithRetry } from '~/v4/core/utils/joinWithRetry';
 export const EXPLORE_PINNED_TAG = 'explore-pinned';
 
 const PINNED_COMMUNITIES_LIMIT = 10;
+
+/**
+ * Whether a community is pinned. Pinned membership is permanent: Explore
+ * auto-joins these for every user, so no UI may offer to leave one (the user
+ * would be joined straight back).
+ *
+ * Also needed on the pinned query's own results: the SDK's live collection adds
+ * the community from every join/leave event without re-applying the `tags`
+ * filter, so an unrelated community the user just left would otherwise show as
+ * pinned and be auto-joined again.
+ */
+export const isPinnedCommunity = (community?: Amity.Community | null): boolean =>
+  !!community?.tags?.includes(EXPLORE_PINNED_TAG);
 
 /**
  * Imperatively auto-join every pinned community the (signed-in) user is not
@@ -33,7 +47,9 @@ export const joinPinnedCommunities = (): Promise<number> =>
         unsubscribe?.();
         if (error || !data?.length) return resolve(0);
 
-        const toJoin = data.filter((community) => !community.isJoined);
+        const toJoin = data.filter(
+          (community) => isPinnedCommunity(community) && !community.isJoined,
+        );
         if (toJoin.length === 0) return resolve(0);
 
         Promise.all(
@@ -63,8 +79,11 @@ export const usePinnedCommunities = ({ shouldCall = true }: { shouldCall?: boole
     shouldCall,
   });
 
+  // Memoized: ExploreProvider's auto-join effect depends on this array's identity.
+  const pinnedCommunities = useMemo(() => communities?.filter(isPinnedCommunity), [communities]);
+
   return {
-    pinnedCommunities: communities,
+    pinnedCommunities,
     isLoading,
     hasMore,
     loadMore,

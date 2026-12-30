@@ -9,6 +9,7 @@ import { Mentionees } from '~/v4/helpers/utils';
 import { EditCancelButton } from '~/v4/social/elements/EditCancelButton/EditCancelButton';
 import { BrandBadge, ReactionButton, SaveButton } from '~/v4/social/elements';
 import { ModeratorBadge } from '~/v4/social/elements/ModeratorBadge/ModeratorBadge';
+import { UserTagBadges } from '~/v4/social/elements/UserTagBadges';
 import { Timestamp } from '~/v4/social/elements/Timestamp/Timestamp';
 import { MinusCircleIcon } from '~/v4/social/icons';
 import Exclamation from '~/v4/icons/Exclamation';
@@ -402,6 +403,7 @@ const PostReplyComment = ({
                     {isBrandUser && <BrandBadge className={styles.postReplyComment__brandBadge} />}
                   </div>
                   {isModeratorUser && <ModeratorBadge pageId={pageId} componentId={componentId} />}
+                  <UserTagBadges user={comment.creator} pageId={pageId} componentId={componentId} />
                   <TextWithMention
                     pageId={pageId}
                     componentId={componentId}

@@ -34,6 +34,19 @@ export const enum UserAccessTypes {
 
 export type UserAccess = `${UserAccessTypes}`;
 
+/** Shows a tag as a badge on everyone whose account was created in a period. */
+export type FounderBadge = {
+  /**
+   * ID of the tag, copied from Tag management in the console. At least one user
+   * must have the tag, because apps can only read tags that are in use.
+   */
+  tag_id: string;
+  /** ISO date with a time zone, such as `2027-02-01T00:00:00Z`. */
+  joined_from: string;
+  /** Not included, so `2027-03-01T00:00:00Z` ends with February. */
+  joined_before: string;
+};
+
 export interface Config {
   preferred_theme?: 'light' | 'dark' | 'default';
   theme?: {
@@ -43,6 +56,7 @@ export interface Config {
   excludes?: string[];
   message_reactions?: AmityReactionType[];
   social_reactions?: AmityReactionType[];
+  user_founder_badges?: FounderBadge[];
   customizations?: {
     [key: string]: GetConfigReturnValue;
   };

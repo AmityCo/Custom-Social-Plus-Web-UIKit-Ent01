@@ -3,6 +3,7 @@ import { useString } from '~/v4/core/localization';
 import { Timestamp } from '~/v4/social/elements/Timestamp';
 import { ReactionButton } from '~/v4/social/elements/ReactionButton';
 import { ModeratorBadge } from '~/v4/social/elements/ModeratorBadge';
+import { UserTagBadges } from '~/v4/social/elements/UserTagBadges';
 import { Typography } from '~/v4/core/components';
 import { UserAvatar } from '~/v4/social/elements/UserAvatar';
 import { CommentButton } from '~/v4/social/elements/CommentButton';
@@ -462,6 +463,14 @@ export const PostContent = ({
                   </span>
                 </div>
               ) : null}
+              <UserTagBadges
+                user={post.creator}
+                pageId={pageId}
+                componentId={componentId}
+                max={isCommunityModerator ? 1 : 2}
+              >
+                <span className={styles.postContent__bar__information__subtitle__separator}>•</span>
+              </UserTagBadges>
               <Timestamp timestamp={post.createdAt} />
               {post.createdAt !== post.editedAt && (
                 <Typography.Caption

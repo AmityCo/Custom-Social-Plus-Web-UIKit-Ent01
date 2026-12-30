@@ -6,6 +6,7 @@ import { UserFollowing } from '~/v4/social/elements/UserFollowing/UserFollowing'
 import { UserFollower } from '~/v4/social/elements/UserFollower/UserFollower';
 import { useAmityComponent } from '~/v4/core/hooks/uikit';
 import { UserName } from '~/v4/social/elements/UserName/UserName';
+import { UserTagBadges } from '~/v4/social/elements/UserTagBadges';
 import { UserDescription } from '~/v4/social/elements/UserDescription/UserDescription';
 import UserOfficialBadge from '~/v4/icons/UserOfficialBadge';
 import useSDK from '~/v4/core/hooks/useSDK';
@@ -195,22 +196,25 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({ user, page
           componentId={componentId}
           onPressAvatar={() => setIsImageViewerOpen(true)}
         />
-        <div
-          ref={displayNameRef}
-          className={`${styles.userProfileHeader__displayName} ${
-            isMultiLine ? styles['userProfileHeader__displayName--multiLine'] : ''
-          }`}
-        >
-          <UserName
-            name={user.displayName ?? user.userId}
-            pageId={pageId}
-            componentId={componentId}
-          />
-          {user.isBrand && (
-            <div className={styles.userProfileHeader__badge__container}>
-              <UserOfficialBadge className={styles.userProfileHeader__badge} />
-            </div>
-          )}
+        <div className={styles.userProfileHeader__nameAndTags}>
+          <div
+            ref={displayNameRef}
+            className={`${styles.userProfileHeader__displayName} ${
+              isMultiLine ? styles['userProfileHeader__displayName--multiLine'] : ''
+            }`}
+          >
+            <UserName
+              name={user.displayName ?? user.userId}
+              pageId={pageId}
+              componentId={componentId}
+            />
+            {user.isBrand && (
+              <div className={styles.userProfileHeader__badge__container}>
+                <UserOfficialBadge className={styles.userProfileHeader__badge} />
+              </div>
+            )}
+          </div>
+          <UserTagBadges user={user} pageId={pageId} componentId={componentId} showAll />
         </div>
       </div>
 

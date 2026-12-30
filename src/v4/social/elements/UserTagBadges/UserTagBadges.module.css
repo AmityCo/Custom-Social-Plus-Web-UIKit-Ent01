@@ -1,0 +1,27 @@
+.userTagBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.userTagBadges--wrap {
+  flex-wrap: wrap;
+}
+
+.userTagBadges__badge {
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 0.375rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userTagBadges__badge--more {
+  flex-shrink: 0;
+  background-color: var(--asc-color-background-default);
+  color: var(--asc-color-base-shade1);
+}

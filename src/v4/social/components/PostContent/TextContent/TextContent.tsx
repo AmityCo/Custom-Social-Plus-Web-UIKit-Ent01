@@ -124,6 +124,7 @@ export const TextContent = ({
               mentionees={mentionees}
               metadata={{ mentioned, hashtagged }}
               hashtags={hashtags}
+              linkAllHashtags
               links={post?.links}
               productTags={productTags}
               keyword={keyword}

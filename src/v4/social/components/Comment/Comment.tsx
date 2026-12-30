@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useString, resolveString } from '~/v4/core/localization';
 import { Typography } from '~/v4/core/components';
 import { ModeratorBadge } from '~/v4/social/elements/ModeratorBadge';
+import { UserTagBadges } from '~/v4/social/elements/UserTagBadges';
 import { Timestamp } from '~/v4/social/elements/Timestamp';
 import { UserAvatar } from '~/v4/social/elements/UserAvatar';
 import { useAmityComponent } from '~/v4/core/hooks/uikit';
@@ -505,6 +506,7 @@ export const Comment = ({
                 </Button>
 
                 {isModeratorUser && <ModeratorBadge pageId={pageId} componentId={componentId} />}
+                <UserTagBadges user={comment.creator} pageId={pageId} componentId={componentId} />
 
                 <TextWithMention
                   pageId={pageId}

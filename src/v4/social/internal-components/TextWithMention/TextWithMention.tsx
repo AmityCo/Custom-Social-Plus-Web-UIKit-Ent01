@@ -34,6 +34,8 @@ interface TextWithMentionProps {
   data: { text: string };
   mentionees: Mentionees;
   hashtags?: string[];
+  /** Link every #tag in the text, also one that wasn't saved with the post. */
+  linkAllHashtags?: boolean;
   links?: Amity.Link[];
   metadata?: { mentioned?: Mentioned[]; hashtagged?: Amity.Hashtag[] };
   onClickSeeMoreButton?: (isOpen: boolean) => void;
@@ -57,6 +59,7 @@ export const TextWithMention = ({
   metadata,
   mentionees,
   hashtags = [],
+  linkAllHashtags = false,
   links,
   pageId = '*',
   maxLines = 8,
@@ -166,9 +169,9 @@ export const TextWithMention = ({
     const hashtagWithoutHash = hashtagText.replace(/^#/, '');
     const keywordWithoutHash = keyword.replace(/^#/, '');
 
-    // For exact word matching when keyword starts with #
+    // A # search finds the hashtags that start with the keyword
     if (keyword.startsWith('#')) {
-      return hashtagWithoutHash.toLowerCase() === keywordWithoutHash.toLowerCase();
+      return hashtagWithoutHash.toLowerCase().startsWith(keywordWithoutHash.toLowerCase());
     }
 
     // For partial matching when keyword doesn't start with #
@@ -185,12 +188,17 @@ export const TextWithMention = ({
       const hasHashSymbol = hashtagText.startsWith('#');
       const keywordStartsWithHash = keyword.startsWith('#');
 
-      // For exact matching when keyword starts with #, highlight the entire hashtag
-      if (
-        keywordStartsWithHash &&
-        hashtagWithoutHash.toLowerCase() === keywordWithoutHash.toLowerCase()
-      ) {
-        return <span className={styles.textWithMention__highlight}>{hashtagText}</span>;
+      // When the keyword starts with #, highlight the # and the part that was typed
+      if (keywordStartsWithHash) {
+        const matchLength = keywordWithoutHash.length + 1;
+        return (
+          <>
+            <span className={styles.textWithMention__highlight}>
+              {hashtagText.slice(0, matchLength)}
+            </span>
+            {hashtagText.slice(matchLength)}
+          </>
+        );
       }
 
       // For partial matching, find the matching part (case insensitive)
@@ -222,6 +230,8 @@ export const TextWithMention = ({
 
   const isValidHashtag = useCallback(
     (hashtagText: string) => {
+      if (linkAllHashtags) return true;
+
       // Remove the # symbol to get the hashtag content
       const hashtagContent = hashtagText.replace(/^#/, '');
 
@@ -237,7 +247,7 @@ export const TextWithMention = ({
 
       return false;
     },
-    [hashtags, metadata],
+    [linkAllHashtags, hashtags, metadata],
   );
 
   const parseTextWithHashtags = useCallback(

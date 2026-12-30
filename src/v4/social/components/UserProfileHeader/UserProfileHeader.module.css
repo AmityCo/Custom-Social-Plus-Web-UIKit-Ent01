@@ -10,10 +10,23 @@
   margin-bottom: 1rem;
 }
 
+.userProfileHeader__nameAndTags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
 .userProfileHeader__displayName {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+/* With badges under it, the name no longer has to be as tall as the avatar. */
+.userProfileHeader__displayName:not(:last-child) > :first-child {
+  min-height: 0;
 }
 
 .userProfileHeader__displayName--multiLine {
